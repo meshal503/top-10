@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توب 10 - Top 10</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. إعداد الخطوط والألوان --- */
+        @font-face {
+            font-family: 'Lifta';
+            /* يرجى التأكد من وجود ملف الخط 'Lifta-Black.ttf' في نفس المجلد */
+            src: url('Lifta-Black.ttf') format('truetype'); 
+        }
+
+        :root {
+            --bg-color: #F3E5D8;
+            --team-blue: #4C8EFE;
+            --inner-beige: #F3E5D8;
+            --text-orange: #FE4F04;
+            --btn-orange: #FE4E05;
+            --font-main: 'Lifta', 'Lalezar', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            overflow-y: auto; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo-container { margin: 20px 0; text-align: center; }
+        .logo-img { max-width: 200px; height: auto; }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 50px;
+            animation: fadeIn 0.5s;
+        }
+        .screen.active { display: flex; }
+
+        /* --- تصميم بطاقة الفريق (الصفحة 1) --- */
+        .team-frame {
+            width: 262px;
+            min-height: 150px; 
+            padding: 13px 30px; 
+            background: var(--team-blue);
+            border-radius: 16px;
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+            margin: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .inner-pill {
+            width: 130px;
+            height: 30px;
+            background: var(--inner-beige);
+            border-radius: 16px;
+            outline: 1px solid rgba(0, 0, 0, 0.10) solid;
+            outline-offset: -1px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-orange);
+            font-size: 12px;
+            font-family: var(--font-main);
+            font-weight: 800;
+        }
+
+        input.inner-pill { border: none; text-align: center; font-family: var(--font-main); }
+        input.inner-pill::placeholder { color: rgba(254, 79, 4, 0.5); }
+
+        .add-member-btn {
+            width: 130px;
+            height: 30px;
+            background: var(--btn-orange);
+            border-radius: 16px;
+            outline: 1px solid rgba(0, 0, 0, 0.10) solid;
+            outline-offset: -1px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--inner-beige);
+            font-size: 12px;
+            font-family: var(--font-main);
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+        }
+
+        .members-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+        
+        .member-row { 
+            position: relative; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            width: 100%;
+        }
+
+        .delete-btn-svg {
+            position: absolute;
+            left: calc(50% - 130px/2 - 35px); 
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            transition: transform 0.2s;
+        }
+        .delete-btn-svg:hover {
+            transform: scale(1.1);
+        }
+        
+        /* زر ابدأ اللعبة */
+        .main-start-btn { 
+            background: var(--btn-orange); 
+            color: var(--bg-color); 
+            border: none; 
+            padding: 15px 50px; 
+            font-size: 24px; 
+            border-radius: 50px; 
+            font-family: var(--font-main); 
+            font-weight: 900; 
+            cursor: pointer; 
+            margin-top: 30px; 
+            box-shadow: 0 5px 0 #c03500; 
+            transition: all 0.1s ease; 
+        }
+        .main-start-btn:active { 
+            transform: translateY(5px); 
+            box-shadow: 0 0 0 #c03500; 
+        }
+
+        /* --- ستايلات المؤقت الجديد (الصفحة 2) --- */
+        .new-timer-frame {
+            width: 89px;
+            height: 89px;
+            padding: 4px;
+            background: var(--btn-orange);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 5px; 
+            margin-bottom: 20px;
+        }
+
+        .new-timer-frame .round-display {
+            text-align: center;
+            color: var(--inner-beige);
+            font-size: 12px;
+            font-weight: 800;
+            margin-top: 5px; 
+        }
+
+        .new-timer-frame .timer-number {
+            text-align: center;
+            color: var(--inner-beige);
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1; 
+        }
+
+        .new-timer-frame .start-btn-small {
+            width: 79px;
+            height: 17px;
+            padding: 1px 4px;
+            background: var(--team-blue);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 5px; 
+            transition: transform 0.1s;
+        }
+        .new-timer-frame .start-btn-small:active {
+            transform: scale(0.95);
+        }
+
+        .new-timer-frame .start-btn-small span {
+            text-align: center;
+            color: var(--inner-beige);
+            font-size: 10px;
+            font-weight: 800;
+        }
+        /* نهاية ستايلات المؤقت الجديد */
+
+        /* --- ستايلات فريم احتساب النقاط الجديد (Score Frame) --- */
+        .score-frame-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px; 
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .team-score-container {
+            display: flex;
+            /* عرض العناصر بالترتيب: شريط أزرق (يمين)، برتقالي (يسار) */
+            flex-direction: row-reverse; 
+            align-items: center;
+            width: 100%;
+            justify-content: center;
+            position: relative;
+            gap: 0;
+            margin-bottom: -15px; 
+        }
+
+        /* الحاوية الزرقاء للنقاط المُدخلة */
+        .entered-points-bg {
+            width: 302px;
+            height: 64px;
+            background: var(--team-blue);
+            display: flex;
+            /* ⭐️ تعديل: توزيع المسافات بالتساوي بين الأرقام ⭐️ */
+            justify-content: space-evenly; 
+            align-items: center;
+            padding: 0 15px; 
+            position: relative;
+            /* الحدود المدورة على اليسار (أقصى اليمين) والحادة على اليمين (بجانب البرتقالي) */
+            border-top-left-radius: 32px;
+            border-bottom-left-radius: 32px;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            order: 2; 
+        }
+
+        /* النقاط الفردية الـ 10 */
+        .inputed-point-item {
+            width: 15px; 
+            height: 27px;
+            text-align: center;
+            color: var(--inner-beige);
+            font-size: 32px;
+            font-family: var(--font-main);
+            font-weight: 800;
+            line-height: 1;
+            margin: 0; 
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer; 
+            transition: all 0.1s;
+        }
+
+        /* النقاط المحسوبة (البرتقالية الصغيرة) */
+        .calculated-total-score {
+            width: 45px;
+            height: 64px;
+            background: var(--btn-orange);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative; 
+            order: 1; /* أقصى اليسار */
+            /* المسافة القصيرة بين الشريطين */
+            margin-left: 5px; 
+            z-index: 10;
+        }
+        
+        .calculated-total-score span {
+            color: var(--inner-beige);
+            font-size: 40px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        /* زر "احسب" */
+        .calculate-btn {
+            background: var(--btn-orange);
+            border: none;
+            border-radius: 16px;
+            padding: 3px 25px;
+            color: var(--inner-beige);
+            font-size: 24px;
+            font-family: var(--font-main);
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #c03500;
+            transition: all 0.1s ease;
+            margin-top: 15px;
+            z-index: 5;
+        }
+        .calculate-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #c03500;
+        }
+        /* نهاية ستايلات فريم النقاط */
+        
+        /* --- ستايلات قسم الأسئلة والإجابات الجديدة --- */
+        
+        /* ستايل عنوان السؤال */
+        .question-title {
+            align-self: center; 
+            text-align: center;
+            color: var(--text-orange); 
+            font-size: 32px; 
+            font-weight: 800; 
+            line-height: 1.5; 
+            word-wrap: break-word;
+            margin-top: 20px; 
+            margin-bottom: 20px;
+            padding: 0 10px;
+            max-width: 450px;
+        }
+
+        /* الشبكة الحاوية للإطارات الفردية */
+        .answers-grid { 
+            display: grid; 
+            /* ⭐️ تثبيت العرض لضمان التساوي ⭐️ */
+            grid-template-columns: 155px 155px; 
+            justify-content: center;
+            gap: 14px; 
+            width: 100%; 
+            max-width: 324px; 
+            margin: 0 auto; 
+        }
+
+        /* ستايل الإطار الفردي لكل إجابة */
+        .answer-item { 
+            background: var(--team-blue); 
+            border-radius: 8px; 
+            display: flex;
+            justify-content: center; 
+            align-items: center; 
+            height: 28px;
+            padding: 3px 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* ستايل نص الإجابة الفردي */
+        .answer-item-text {
+            text-align: center; 
+            color: var(--inner-beige); 
+            font-size: 15px;
+            font-family: var(--font-main);
+            font-weight: 800;
+            line-height: 1.5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* ستايل أزرار التحكم في اللعبة (سكيب والتالي) مع الموشن */
+        .game-controls-btn { 
+            width: auto; 
+            padding: 0 20px;
+            height: 30px;
+            background: var(--btn-orange);
+            border-radius: 16px;
+            color: var(--inner-beige);
+            font-size: 12px;
+            font-family: var(--font-main);
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.1s ease;
+        }
+
+        .game-controls-btn.blue {
+            background: var(--team-blue);
+        }
+
+        .game-controls-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- ميديا كويري العامة --- */
+        .setup-teams-wrapper { display: flex; flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 20px; width: 100%; }
+
+        .rounds-control-container { width: 64px; height: 127px; display: flex; flex-direction: column; align-items: center; gap: 3px; margin-top: 30px; }
+        .rounds-label { color: #4C8EFE; font-size: 14px; font-weight: 800; white-space: nowrap; }
+        .rounds-pill { background: var(--btn-orange); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; overflow: hidden; width: 100%; height: 100%; padding: 5px 0; }
+        .svg-btn { cursor: pointer; transition: transform 0.1s; display: flex; align-items: center; justify-content: center; width: 100%; height: 30px; }
+        .svg-btn:active { transform: scale(0.9); }
+        .rounds-number { color: var(--bg-color); font-size: 32px; font-weight: 800; line-height: 1; }
+        
+        @media (max-width: 600px) {
+            .setup-teams-wrapper { flex-direction: column; align-items: center; }
+            .team-frame { width: 90%; padding: 15px 20px; align-items: center; } 
+            .logo-img { max-width: 150px; }
+            .delete-btn-svg {
+                 left: calc(50% - 130px/2 - 35px); 
+            }
+        }
+
+        @media (max-width: 400px) {
+            .add-member-btn {
+                font-size: 10px; 
+            }
+            .entered-points-bg {
+                width: 250px; 
+                padding: 0 5px; 
+            }
+            .inputed-point-item {
+                 width: 12px;
+            }
+            .answers-grid { 
+                /* العودة إلى التوزيع المرن في الشاشات الأصغر للحفاظ على التناسب */
+                grid-template-columns: 1fr 1fr; 
+                max-width: 90%; 
+            }
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="setupPage" class="screen active">
+        <div class="logo-container">
+            <img src="توب 10 .jpg" alt="Top 10 Logo" class="logo-img">
+        </div>
+
+        <div class="setup-teams-wrapper">
+            <div class="team-frame">
+                <div class="inner-pill" style="margin-bottom: 5px;">الـفـريــــق الأول</div>
+                
+                <div id="team1Members" class="members-list">
+                    <div class="member-row">
+                        <input type="text" class="inner-pill" placeholder="العـضــو 1">
+                    </div>
+                </div>
+
+                <button class="add-member-btn" onclick="addMember('team1Members')">إضـافـة عـضـــــــو</button>
+            </div>
+
+            <div class="team-frame">
+                <div class="inner-pill" style="margin-bottom: 5px;">الـفـريــــق الثاني</div>
+                
+                <div id="team2Members" class="members-list">
+                    <div class="member-row">
+                        <input type="text" class="inner-pill" placeholder="العـضــو 1">
+                    </div>
+                </div>
+
+                <button class="add-member-btn" onclick="addMember('team2Members')">إضـافـة عـضـــــــو</button>
+            </div>
+        </div>
+
+        <div class="rounds-control-container">
+            <div class="rounds-label">عدد الجولات</div>
+            <div class="rounds-pill">
+                <div class="svg-btn" onclick="changeRounds(1)">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 5V19M5 12H19" stroke="#F3E5D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div id="roundsDisplay" class="rounds-number">5</div>
+                <input type="hidden" id="roundsCount" value="5">
+                <div class="svg-btn" onclick="changeRounds(-1)">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 12H19" stroke="#F3E5D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <button class="main-start-btn" onclick="startGame()">ابدأ اللعبة</button>
+    </div>
+
+    <div id="gamePage" class="screen">
+        
+        <div class="new-timer-frame" style="margin-top: 20px;">
+            <div id="roundDisplay" class="round-display"></div>
+            <div id="timer" class="timer-number">20</div>
+            <div class="start-btn-small" onclick="toggleTimer()">
+                <span id="timerButtonText">ابدأ المؤقت</span>
+            </div>
+        </div>
+
+        <div class="score-frame-wrapper">
+            
+            <div class="team-score-container team1">
+                <div id="team1Inputs" class="entered-points-bg">
+                    </div>
+                <div class="calculated-total-score">
+                    <span id="score1">0</span>
+                </div>
+            </div>
+
+            <div class="team-score-container team2">
+                 <div id="team2Inputs" class="entered-points-bg">
+                    </div>
+                <div class="calculated-total-score">
+                    <span id="score2">0</span>
+                </div>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateRoundPoints()">احـسـب</button>
+        </div>
+        <div id="qTitle" class="question-title">عنوان السؤال</div>
+        
+        <div id="answersContainer" class="answers-grid"></div>
+
+        <div style="margin-top: 20px; display:flex; gap:10px;">
+            <button class="game-controls-btn" onclick="skipQuestion()">سكيب (تغيير السؤال)</button>
+            <button class="game-controls-btn blue" onclick="nextRound()">التالي</button>
+        </div>
+    </div>
+
+    <div id="resultPage" class="screen">
+        <div class="logo-container">
+            <img src="توب 10 .jpg" alt="Top 10 Logo" class="logo-img">
+        </div>
+        <h1 style="color: var(--text-orange); font-size: 3rem;">النتيجة النهائية</h1>
+        <div class="setup-teams-wrapper" style="align-items: center; justify-content: center;">
+            <div class="team-frame" style="align-items: center; padding: 20px; width: auto;">
+                <div class="inner-pill">الفريق 1</div>
+                <h1 id="finalScore1" style="color: white; font-size: 4rem; margin: 10px 0;">0</h1>
+            </div>
+            <div class="team-frame" style="align-items: center; padding: 20px; width: auto;">
+                <div class="inner-pill">الفريق 2</div>
+                <h1 id="finalScore2" style="color: white; font-size: 4rem; margin: 10px 0;">0</h1>
+            </div>
+        </div>
+        <button class="main-start-btn" onclick="location.reload()">قيم ثاني</button>
+    </div>
+
+    <script>
+        /* --- منطق اللعبة --- */
+        const globalQuestions = [
+            { t: "أكثر عشرة أشياء توضع عادة في حقيبة الظهر (الشنطة المدرسية/اليومية)؟", a: ["كتاب", "دفتر", "قلم", "هاتف محمول", "محفظة/نقود", "مفاتيح", "زجاجة ماء", "وجبة خفيفة", "سماعات أذن", "مناديل ورقية"] },
+            { t: "أكثر عشرة أشياء تجدها في غرفة النوم؟", a: ["سرير", "وسادة", "بطانية", "خزانة ملابس", "منضدة (كومودينة)", "مصباح (أباجورة)", "سجادة", "مرآة", "ستارة", "ساعة منبه"] },
+            { t: "أشهر عشرة ألوان أساسية وثانوية؟", a: ["أحمر", "أزرق", "أصفر", "أخضر", "برتقالي", "بنفسجي", "أسود", "أبيض", "رمادي", "بني"] },
+            { t: "أكثر عشرة قطع ملابس أوكسسوارات شائعة يرتديها الناس؟", a: ["قميص", "بنطال", "حذاء", "جورب (شراب)", "سترة (جاكيت)", "قبعة", "ساعة يد", "نظارة شمسية", "حزام", "وشاح"] },
+            { t: "أكثر عشرة أدوات تنظيف منزلية استخداماً؟", a: ["مكنسة", "ممسحة (مساحة)", "دلو", "قطعة قماش", "منظف الأطباق", "منظف الزجاج", "فرشاة أسنان", "معقم", "إسفنجة", "قفازات"] },
+            { t: "أكثر عشرة أشكال هندسية شائعة؟", a: ["دائرة", "مربع", "مثلث", "مستطيل", "بيضاوي", "نجمة", "معين", "سداسي", "شبه منحرف", "متوازي أضلاع"] },
+            { t: "أكثر عشرة أجهزة إلكترونية تجدها في منزل عصري؟", a: ["هاتف ذكي", "تلفزيون", "حاسوب محمول (لابتوب)", "ثلاجة", "غسالة", "ميكروويف", "مكيف هواء", "جهاز راوتر للإنترنت", "كاميرا", "سماعات بلوتوث"] },
+            { t: "أكثر عشرة أجزاء في جسم الإنسان؟", a: ["رأس", "يد", "قدم", "عين", "أنف", "فم", "أذن", "شعر", "أصبع", "قلب"] },
+            { t: "أشهر عشرة أنواع من الأحذية؟", a: ["حذاء رياضي", "صندل", "حذاء رسمي (جلدي)", "جزمة (بوت)", "شبشب", "حذاء كعب عالٍ", "حذاء باليه", "حذاء مفتوح", "حذاء قماشي", "حذاء للتسلق"] },
+            { t: "عشرة أشياء يمكن استخدامها كأداة كتابة؟", a: ["قلم رصاص", "قلم حبر جاف", "قلم حبر سائل", "قلم خطاط", "طباشير", "فحم", "فرشاة", "أصبع (للكتابة على الشاشات)", "بخاخ صبغ", "آلة كاتبة/لوحة مفاتيح"] },
+            { t: "أكثر عشرة أنواع فواكه استهلاكاً حول العالم؟", a: ["تفاح", "موز", "برتقال", "عنب", "فراولة", "مانجو", "بطيخ", "ليمون", "أناناس", "كرز"] },
+            { t: "أكثر عشرة أنواع خضار تُضاف إلى السلطة؟", a: ["خس", "طماطم", "خيار", "جزر", "بصل", "فلفل رومي", "جرجير", "زيتون", "ذرة", "ملفوف (كرنب)"] },
+            { t: "أشهر عشرة أنواع توابل أو بهارات؟", a: ["ملح", "فلفل أسود", "كمون", "قرفة", "كركم", "بابريكا", "زنجبيل", "هيل", "زعتر", "فلفل أحمر"] },
+            { t: "أكثر عشرة أشياء تُضاف إلى القهوة؟", a: ["حليب", "سكر", "كريمة", "ثلج", "شوكولاتة", "كراميل", "فانيليا", "قرفة", "ماء", "حليب نباتي (مثل اللوز)"] },
+            { t: "أكثر عشرة أصناف طعام شائعة لوجبة الإفطار؟", a: ["خبز/توست", "بيض", "جبن", "حليب", "زبادي", "حبوب الإفطار (كورن فليكس)", "عسل", "مربى", "زبدة", "فواكه"] },
+            { t: "أكثر عشرة أنواع حلويات أو مُحليات؟", a: ["شوكولاتة", "كعك (كيك)", "آيس كريم", "دونات", "بسكويت (كوكيز)", "عسل", "سكر", "حلوى جيلاتينية", "كب كيك", "معجنات"] },
+            { t: "أكثر عشرة أطباق رئيسية مشهورة عالمياً؟", a: ["باستا", "بيتزا", "برغر", "دجاج مشوي", "أرز", "سمك", "حساء (شوربة)", "سندويتش", "تاكو", "سوشي"] },
+            { t: "أشهر عشرة أنواع من الجبن؟", a: ["موزاريلا", "شيدر", "بارميزان", "فيتا", "قريش", "ريكوتا", "إيدام", "جودا", "كامامبير", "جبن كريمي"] },
+            { t: "عشرة أشياء يُمكن شربها (غير الماء النقي)؟", a: ["شاي", "قهوة", "عصير برتقال", "حليب", "مشروب غازي", "ليمونادة", "عصير تفاح", "عصير مانجو", "شاي مثلج", "مرق (حساء)"] },
+            { t: "أكثر عشرة أنواع من البقوليات أو الحبوب؟", a: ["عدس", "فاصولياء", "حمص", "فول", "ذرة", "قمح", "أرز", "شعير", "شوفان", "سمسم"] },
+            { t: "أكثر عشرة حيوانات أليفة يمكن تربيتها في المنزل؟", a: ["قطة", "كلب", "سمك زينة", "عصفور (كناري)", "سلحفاة", "أرنب", "هامستر", "ببغاء", "خنزير غيني", "وزغ (أبو بريص)"] },
+            { t: "عشرة أشياء يُمكن رؤيتها في السماء ليلاً؟", a: ["قمر", "نجوم", "كواكب", "سُحب", "طائرات", "طائرات بدون طيار", "شهب", "كوكبة", "درب التبانة", "قمر صناعي"] },
+            { t: "أكثر عشرة أنواع من الطيور الشائعة؟", a: ["حمام", "عصفور دوري (زقزوق)", "نسر", "بومة", "بطة", "دجاجة", "ببغاء", "غراب", "نعامة", "لقلق"] },
+            { t: "أكثر عشرة أنواع من الحشرات؟", a: ["نملة", "نحلة", "ذبابة", "بعوضة", "فراشة", "صرصور", "جرادة", "عنكبوت", "خنفساء", "دعسوقة"] },
+            { t: "أكثر عشرة عناصر طبيعية يمكن أن تكون صلبة؟", a: ["صخر", "خشب", "معدن", "ثلج", "زجاج", "بلاستيك", "الماس", "ورقة", "قماش", "جلد"] },
+            { t: "أشهر عشرة ألوان مرتبطة بالبحر والمحيط؟", a: ["أزرق فاتح", "أزرق داكن", "أزرق مخضر", "أبيض", "رملي", "رمادي", "فيروزي", "أخضر بحري", "بني", "أزرق سماوي"] },
+            { t: "أكثر عشرة حيوانات تعيش في الماء؟", a: ["سمكة", "حوت", "دلفين", "قرش", "سرطان (كابوريا)", "أخطبوط", "قنديل بحر", "نجم البحر", "ثعبان البحر", "بطريق"] },
+            { t: "أكثر عشرة أشياء يُمكن أن تحترق؟", a: ["خشب", "ورقة", "قماش", "بلاستيك", "بنزين", "كحول", "فحم", "شمع", "غاز", "شعر"] },
+            { t: "عشرة أشياء تُستخدم لحماية الجسم من الشمس أو المطر؟", a: ["مظلة (شمسية)", "قبعة", "نظارة شمسية", "واقي شمسي (صن بلوك)", "معطف مطر", "خيمة", "سترة بغطاء رأس", "سيارة", "شجرة", "منشفة"] },
+            { t: "أكثر عشرة أنواع من الأشجار أو النباتات المشهورة؟", a: ["نخيل", "صنوبر", "بلوط", "ورد", "تفاح", "زيتون", "عنب", "ياسمين", "قمح", "صبار"] },
+            { t: "أكثر عشرة تطبيقات للتواصل الاجتماعي (غير التراسل المباشر)؟", a: ["فيسبوك", "إنستجرام", "تيك توك", "تويتر/إكس", "يوتيوب", "سناب شات", "بينتيريست", "لينكد إن", "ريديت", "تليجرام"] },
+            { t: "أكثر عشرة أشياء يمكنك القيام بها باستخدام هاتفك الذكي؟", a: ["إجراء مكالمات", "إرسال رسائل", "تصفح الإنترنت", "التقاط صور", "مشاهدة فيديوهات", "الاستماع للموسيقى", "استخدام الخرائط", "اللعب", "ضبط المنبه", "دفع فواتير"] },
+            { t: "أكثر عشرة أدوات موجودة على سطح مكتب الحاسوب (Desktop)؟", a: ["أيقونة سلة المهملات", "متصفح الإنترنت", "أيقونات البرامج", "خلفية الشاشة", "مجلد (Folder)", "ملف نصي", "اختصار برنامج", "شريط المهام", "مؤشر الفأرة", "ساعة وتاريخ"] },
+            { t: "أكثر عشرة ألعاب أو رياضات يتم ممارستها باستخدام الكرة؟", a: ["كرة القدم", "كرة السلة", "كرة الطائرة", "التنس", "الغولف", "البولينج", "البيسبول", "كرة اليد", "كرة الماء", "البلياردو"] },
+            { t: "أكثر عشرة مواد تعليمية أو أكاديمية شائعة في المدارس؟", a: ["رياضيات", "لغة عربية", "لغة إنجليزية", "علوم", "تاريخ", "جغرافيا", "فنون", "تربية بدنية", "كيمياء", "فيزياء"] },
+            { t: "أكثر عشرة ألقاب أو صفات تُطلق على الأشخاص؟", a: ["سعيد", "حزين", "ذكي", "طيب", "قوي", "لطيف", "غاضب", "مجتهد", "كسول", "ودود"] },
+            { t: "أكثر عشرة أنواع من وسائل النقل الشائعة؟", a: ["سيارة", "حافلة", "قطار", "طائرة", "دراجة", "دراجة نارية", "سفينة/قارب", "مترو", "سكوتر", "شاحنة"] },
+            { t: "عشرة أشياء يُمكن فعلها في المكتبة؟", a: ["قراءة كتاب", "استعارة كتاب", "دراسة", "بحث", "استخدام الحاسوب", "كتابة", "حضور ورشة عمل", "طباعة", "مقابلة زملاء", "تصفح الصحف"] },
+            { t: "أكثر عشرة أشكال من الترفيه والتسلية؟", a: ["مشاهدة الأفلام/التلفزيون", "قراءة الكتب", "الاستماع للموسيقى", "اللعب (ألعاب الفيديو/لوحية)", "السفر", "التسوق", "الطبخ", "الرسم/الفن", "ممارسة الرياضة", "زيارة الأصدقاء"] },
+            { t: "عشرة أشياء يمكن أن تكون مستديرة (دائرية)؟", a: ["كرة", "عملة معدنية", "ساعة حائط", "عجلة سيارة", "حلقة", "طبق (صحن)", "زرار", "بالون", "كوكب", "فقاعة صابون"] },
+            { t: "أكثر عشرة أعياد أو مناسبات يحتفل بها الناس حول العالم؟", a: ["رأس السنة الميلادية", "عيد الميلاد (الكريسماس)", "عيد الفطر", "عيد الأضحى", "عيد الحب", "عيد الأم", "عيد العمال", "الهالوين", "يوم الاستقلال", "عيد الفصح"] },
+            { t: "أكثر عشرة أسماء تُطلق على الأقارب في العائلة؟", a: ["أب", "أم", "أخ", "أخت", "جد", "جدة", "عم", "عمة", "خال", "خالة"] },
+            { t: "أكثر عشرة أنواع من الأوراق أو المستندات؟", a: ["ورقة عادية", "جريدة", "مجلة", "كتاب", "نقود ورقية", "جواز سفر", "شهادة", "فاتورة", "رسالة", "بطاقة عمل"] },
+            { t: "عشرة أشياء يُمكن تدويرها أو إعادة استخدامها؟", a: ["بلاستيك", "ورق", "زجاج", "معادن", "علب كرتونية", "إطارات سيارات", "أقمشة قديمة", "خشب", "زيوت طعام مستعملة", "أجهزة إلكترونية قديمة"] },
+            { t: "أكثر عشرة مصادر لجمع الأخبار والمعلومات؟", a: ["التلفزيون", "الإنترنت (مواقع إخبارية)", "الجرائد", "الراديو", "وسائل التواصل الاجتماعي", "كتب", "مجلات", "إعلانات", "محادثات شخصية", "ندوات/مؤتمرات"] },
+            { t: "أكثر عشرة ألوان يمكن رؤيتها في قوس قزح؟", a: ["أحمر", "برتقالي", "أصفر", "أخضر", "أزرق", "نيلي (كحلي)", "بنفسجي", "سماوي", "أبيض", "أسود (عندما لا يوجد لون)"] },
+            { t: "أكثر عشرة أنواع من المتاجر أو المحلات التجارية؟", a: ["بقالة/سوبر ماركت", "صيدلية", "مطعم", "محل ملابس", "مقهى", "مخبز", "محل إلكترونيات", "محل ألعاب", "مكتبة", "محل أحذية"] },
+            { t: "أكثر عشرة أدوات تُستخدم في أعمال النجارة (الخشب)؟", a: ["منشار", "مطرقة", "مسمار", "مثقاب (دريل)", "شريط قياس", "مفك", "مبرد", "غراء خشب", "مسامير", "كماشة"] },
+            { t: "أكثر عشرة أنواع من الموسيقى أو الأغاني؟", a: ["بوب", "روك", "كلاسيكية", "جاز", "راب/هيب هوب", "إلكترونية", "ريفي (كاونتري)", "بلوز", "فولك (شعبية)", "لاتينية"] },
+            { t: "عشرة أشياء يُمكنك أن تشتريها بأقل من دولار (أو ما يعادله بعملتك المحلية)؟", a: ["علكة", "قلم رصاص", "قطعة حلوى", "كيس شاي", "حبة فاكهة واحدة (مثل تفاحة)", "كوب ماء", "مناديل ورقية", "مغلف رسالة", "دبوس (مشبك)", "بالون"] }
+        ];
+
+        const saudiQuestions = [
+            { t: "أشهر عشرة معالم أو رموز وطنية في السعودية؟", a: ["الكعبة المشرفة", "برج المملكة", "برج الفيصلية", "جبل النور (غار حراء)", "مدائن صالح (العلا)", "نافورة الملك فهد بجدة", "باب السلام (المسجد النبوي)", "الدرعية", "العلم السعودي", "شعار السيفين والنخلة"] },
+            { t: "أكثر عشرة أنواع من التمور السعودية المشهورة؟", a: ["سكري", "خلاص", "مجدول", "صقعي", "برحي", "عنبرة", "نبوت سيف", "برني", "رشودية", "شيشي"] },
+            { t: "أشهر عشرة فنون أو رقصات شعبية سعودية؟", a: ["العرضة السعودية", "المزمار", "الدحة", "الخبيتي", "السامري", "الينبعاوي", "المرادح", "رقصة النجدي", "الهزيع", "الليوة"] },
+            { t: "أكثر عشرة مدن سعودية يُرجح أن يزورها السياح؟", a: ["مكة المكرمة", "المدينة المنورة", "الرياض", "جدة", "العلا", "الدمام", "أبها", "الطائف", "الخبر", "الباحة"] },
+            { t: "أكثر عشرة أشياء يُرجح أن يشتريها زائر للسعودية كتذكار؟", a: ["تمر", "عود أو بخور", "سجاد", "قهوة عربية", "دلة قهوة (مبهرة)", "سبحة", "خنجر أو سيف", "مجوهرات (ذهب أو فضة)", "عطر", "ملابس تراثية"] },
+            { t: "أكثر عشرة أنواع من الأطعمة السعودية الشعبية؟", a: ["الكبسة", "المندي", "المطازيز", "الجريش", "القرصان", "السليق", "المقلقل", "الحنيذ", "المعصوب", "الفول"] },
+            { t: "أكثر عشرة أماكن تُستخدم غالباً لتناول القهوة السعودية؟", a: ["المضيفة (مكان استقبال الضيوف)", "الديوانية", "المنزل", "المكتب", "المقهى الشعبي", "خيمة في البر", "الاستراحة", "مجلس الرجال", "السيارة", "على مائدة الإفطار"] },
+            { t: "أكثر عشرة أشياء تُزرع أو تنتج في مزارع السعودية؟", a: ["نخيل (تمر)", "قمح", "شعير", "طماطم", "عنب", "بطيخ", "خضروات ورقية", "برتقال", "ليمون", "ورد طائفي"] },
+            { t: "أكثر عشرة مفاهيم أو كلمات مرتبطة بتاريخ المملكة وتراثها؟", a: ["توحيد", "المؤسس", "الصحراء", "البداوة", "النفط", "الدرعية", "الحج", "التراث", "الأصالة", "الرؤية (2030)"] },
+            { t: "أكثر عشرة عناصر تُستخدم عادة في 'القهوة السعودية'؟", a: ["بن (قهوة)", "هيل", "مسمار (قرنفل)", "زنجبيل", "زعفران", "دلة (وعاء التقديم)", "فنجان", "ماء", "نار (أو مصدر حرارة)", "سكر (اختياري)"] }
+        ];
+
+        // دالة لخلط المصفوفة عشوائياً (Fisher-Yates Shuffle)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // دمج وخلط الأسئلة عند تحميل اللعبة
+        let questions = shuffle([...globalQuestions, ...saudiQuestions]);
+        
+        let gameState = { round: 1, maxRounds: 5, scores: [0, 0], timer: 20, timerId: null, qIndex: 0 }; 
+
+        function changeRounds(amount) {
+            const display = document.getElementById('roundsDisplay');
+            const input = document.getElementById('roundsCount');
+            let val = parseInt(input.value) + amount;
+            if (val < 1) val = 1;
+            if (val > 20) val = 20; 
+            display.innerText = val;
+            input.value = val;
+        }
+
+        function addMember(listId) {
+            const list = document.getElementById(listId);
+            const div = document.createElement('div');
+            div.className = 'member-row';
+            
+            div.innerHTML = `
+                <input type="text" class="inner-pill" placeholder="عضو جديد">
+                <div class="delete-btn-svg" onclick="this.parentElement.remove()">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" fill="#FF0000" fill-opacity="0.8"/>
+                        <path d="M8 8L16 16M16 8L8 16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            `;
+            list.appendChild(div);
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function buildPointInputs(teamId) {
+            const container = document.getElementById(`${teamId}Inputs`);
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 10; i++) {
+                const div = document.createElement('div');
+                div.className = 'inputed-point-item';
+                const pointValue = 10 - i; 
+                div.innerText = pointValue; 
+                div.setAttribute('data-points', pointValue);
+                div.setAttribute('data-selected', 'false');
+                
+                div.onclick = function() {
+                    const isSelected = this.getAttribute('data-selected') === 'true';
+                    this.setAttribute('data-selected', !isSelected);
+                    this.style.opacity = isSelected ? '0.4' : '1'; 
+                    this.style.textDecoration = isSelected ? 'line-through' : 'none';
+                };
+                
+                div.style.opacity = '0.4'; 
+                div.style.textDecoration = 'line-through'; 
+
+                container.appendChild(div);
+            }
+        }
+
+
+        function startGame() {
+            gameState.maxRounds = parseInt(document.getElementById('roundsCount').value) || 5;
+            
+            buildPointInputs('team1');
+            buildPointInputs('team2');
+
+            // ⭐️ يتم خلط الأسئلة هنا لأول مرة ⭐️
+            questions = shuffle([...globalQuestions, ...saudiQuestions]);
+            gameState.qIndex = 0;
+
+            loadQuestion();
+            showScreen('gamePage');
+        }
+
+        // دالة loadQuestion
+        function loadQuestion() {
+            // التحقق من نهاية الأسئلة لإعادة الخلط إذا لزم الأمر
+            if(gameState.qIndex >= questions.length) {
+                questions = shuffle([...globalQuestions, ...saudiQuestions]);
+                gameState.qIndex = 0;
+            }
+
+            const q = questions[gameState.qIndex];
+            document.getElementById('qTitle').innerText = q.t;
+            
+            document.getElementById('roundDisplay').innerText = `${gameState.round} / ${gameState.maxRounds} الجولة`;
+
+            const grid = document.getElementById('answersContainer');
+            grid.innerHTML = '';
+            
+            // توليد الإجابات داخل الشبكة
+            q.a.forEach((ans, index) => {
+                const answerNumber = index + 1;
+                grid.innerHTML += `
+                    <div class="answer-item">
+                        <span class="answer-item-text">${answerNumber} - ${ans}</span>
+                    </div>
+                `;
+            });
+            resetTimer();
+        }
+
+        function toggleTimer() {
+            const timerButtonText = document.getElementById('timerButtonText');
+            if (gameState.timerId) { 
+                clearInterval(gameState.timerId); 
+                gameState.timerId = null; 
+                timerButtonText.innerText = 'استئناف'; 
+            }
+            else { 
+                timerButtonText.innerText = 'إيقاف مؤقت'; 
+                gameState.timerId = setInterval(() => { 
+                    gameState.timer--; 
+                    document.getElementById('timer').innerText = gameState.timer; 
+                    if(gameState.timer <= 0) {
+                        clearInterval(gameState.timerId);
+                        gameState.timerId = null;
+                        timerButtonText.innerText = 'انتهى الوقت'; 
+                    }
+                }, 1000); 
+            }
+        }
+
+        function resetTimer() { 
+            clearInterval(gameState.timerId); 
+            gameState.timerId = null; 
+            gameState.timer = 20; 
+            document.getElementById('timer').innerText = 20; 
+            document.getElementById('timerButtonText').innerText = 'ابدأ المؤقت'; 
+        }
+
+        function calculateRoundPoints() {
+            let team1RoundScore = 0;
+            let team2RoundScore = 0;
+
+            document.getElementById('team1Inputs').querySelectorAll('.inputed-point-item').forEach(input => {
+                if (input.getAttribute('data-selected') === 'true') {
+                    team1RoundScore += parseInt(input.getAttribute('data-points'));
+                }
+            });
+
+            document.getElementById('team2Inputs').querySelectorAll('.inputed-point-item').forEach(input => {
+                if (input.getAttribute('data-selected') === 'true') {
+                    team2RoundScore += parseInt(input.getAttribute('data-points'));
+                }
+            });
+
+            gameState.scores[0] += team1RoundScore;
+            gameState.scores[1] += team2RoundScore;
+
+            document.getElementById('score1').innerText = gameState.scores[0];
+            document.getElementById('score2').innerText = gameState.scores[1];
+        }
+
+        function resetRoundInputs() {
+            document.querySelectorAll('.inputed-point-item').forEach(input => {
+                input.setAttribute('data-selected', 'false');
+                input.style.opacity = '0.4'; 
+                input.style.textDecoration = 'line-through';
+            });
+        }
+
+        // الانتقال للسؤال التالي في القائمة المخلطة
+        function skipQuestion() { 
+            gameState.qIndex++; 
+            resetRoundInputs();
+            loadQuestion(); 
+        }
+
+        function nextRound() {
+            if(gameState.round < gameState.maxRounds) { 
+                gameState.round++; 
+                gameState.qIndex++; // الانتقال للسؤال التالي
+                resetRoundInputs(); 
+                loadQuestion(); 
+            }
+            else {
+                document.getElementById('finalScore1').innerText = gameState.scores[0];
+                document.getElementById('finalScore2').innerText = gameState.scores[1];
+                showScreen('resultPage');
+            }
+        }
+    </script>
+</body>
+</html>
